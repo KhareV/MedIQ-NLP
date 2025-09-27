@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedIQ Medical AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      src="https://kit.fontawesome.com/your-fontawesome-kit.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  </head>
+  <body
+    class="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 text-gray-800 font-sans"
+  >
+    <div class="container mx-auto max-w-6xl p-4">
+      <!-- Header -->
+      <div class="flex flex-col items-center text-center mb-8">
+        <div class="bg-green-200 p-4 rounded-full mb-4">
+          <i class="fas fa-user-md text-green-700 text-3xl"></i>
+        </div>
+        <h1 class="text-4xl font-bold text-green-700">
+          MedIQ Medical AI Assistant
+        </h1>
+        <p class="mt-2 text-gray-600 max-w-3xl">
+          Advanced hybrid medical consultation system powered by AI and expert
+          medical knowledge. Get personalized health insights and guidance
+          through our intelligent chat interface.
+        </p>
+        <p class="mt-2 text-sm text-orange-600 font-semibold">
+          ⚠️ This is an AI assistant - Always consult healthcare professionals
+          for diagnosis and treatment
+        </p>
+      </div>
+
+      <!-- Connection Status -->
+      <div
+        id="connection-status"
+        class="mb-4 p-3 rounded-lg text-center hidden"
+      >
+        <div id="connecting" class="text-blue-600">
+          <i class="fas fa-spinner fa-spin"></i> Connecting to medical AI...
+        </div>
+        <div id="connected" class="text-green-600 hidden">
+          <i class="fas fa-check-circle"></i> Connected to MedIQ Assistant
+        </div>
+        <div id="disconnected" class="text-red-600 hidden">
+          <i class="fas fa-exclamation-circle"></i> Connection lost - Trying to
+          reconnect...
+        </div>
+      </div>
+
+      <!-- Main Chat Interface -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Chat Area (Main) -->
+        <div class="lg:col-span-3">
+          <div class="bg-white rounded-xl shadow-lg h-96 flex flex-col">
+            <!-- Chat Header -->
+            <div
+              class="bg-green-600 text-white p-4 rounded-t-xl flex justify-between items-center"
+            >
+              <div>
+                <h2 class="text-xl font-semibold">Medical Consultation Chat</h2>
+                <p class="text-green-200 text-sm">
+                  Describe your symptoms or health concerns
+                </p>
+              </div>
+              <div class="flex space-x-2">
+                <button
+                  id="clear-chat"
+                  class="px-3 py-1 bg-green-700 hover:bg-green-800 rounded text-sm"
+                >
+                  Clear
+                </button>
+                <div id="session-indicator" class="text-xs text-green-200">
+                  Session: <span id="session-id">Not connected</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div
+              id="messages-container"
+              class="flex-1 overflow-y-auto p-4 space-y-4"
+            >
+              <!-- Welcome message will be inserted here -->
+            </div>
+
+            <!-- Typing Indicator -->
+            <div
+              id="typing-indicator"
+              class="px-4 py-2 text-gray-500 text-sm hidden"
+            >
+              <div class="flex items-center space-x-2">
+                <div class="flex space-x-1">
+                  <div
+                    class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                  ></div>
+                  <div
+                    class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                    style="animation-delay: 0.1s"
+                  ></div>
+                  <div
+                    class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                    style="animation-delay: 0.2s"
+                  ></div>
+                </div>
+                <span>AI is analyzing...</span>
+              </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t p-4">
+              <div class="flex space-x-2">
+                <textarea
+                  id="message-input"
+                  rows="2"
+                  placeholder="Describe your symptoms, concerns, or ask a medical question..."
+                  class="flex-1 p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                ></textarea>
+                <button
+                  id="send-button"
+                  class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all disabled:bg-gray-400"
+                  disabled
+                >
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </div>
+              <div class="flex justify-between mt-2 text-xs text-gray-500">
+                <span>Press Enter to send (Shift+Enter for new line)</span>
+                <span id="char-counter">0/1000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency Warning -->
+          <div
+            id="emergency-warning"
+            class="mt-4 p-4 bg-red-100 border border-red-300 rounded-lg hidden"
+          >
+            <div class="flex items-center space-x-2">
+              <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+              <div>
+                <h3 class="font-bold text-red-800">
+                  Emergency Situation Detected
+                </h3>
+                <p class="text-red-700">
+                  Please seek immediate medical attention. Call 911 or go to
+                  your nearest emergency room.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1 space-y-4">
+          <!-- Quick Actions -->
+          <div class="bg-white p-4 rounded-xl shadow">
+            <h3 class="font-semibold text-gray-700 mb-3">Quick Actions</h3>
+            <div class="space-y-2">
+              <button
+                class="w-full p-2 text-left bg-red-50 hover:bg-red-100 rounded text-red-700 text-sm quick-action"
+                data-action="I'm experiencing pain"
+              >
+                <i class="fas fa-heartbeat mr-2"></i>Pain Assessment
+              </button>
+              <button
+                class="w-full p-2 text-left bg-blue-50 hover:bg-blue-100 rounded text-blue-700 text-sm quick-action"
+                data-action="I have respiratory symptoms"
+              >
+                <i class="fas fa-lungs mr-2"></i>Breathing Issues
+              </button>
+              <button
+                class="w-full p-2 text-left bg-yellow-50 hover:bg-yellow-100 rounded text-yellow-700 text-sm quick-action"
+                data-action="I have a fever"
+              >
+                <i class="fas fa-thermometer-half mr-2"></i>Fever/Temperature
+              </button>
+              <button
+                class="w-full p-2 text-left bg-green-50 hover:bg-green-100 rounded text-green-700 text-sm quick-action"
+                data-action="General health checkup questions"
+              >
+                <i class="fas fa-stethoscope mr-2"></i>General Health
+              </button>
+              <button
+                class="w-full p-2 text-left bg-purple-50 hover:bg-purple-100 rounded text-purple-700 text-sm quick-action"
+                data-action="I need help with medication questions"
+              >
+                <i class="fas fa-pills mr-2"></i>Medication Help
+              </button>
+            </div>
+          </div>
+
+          <!-- Session Info -->
+          <div class="bg-white p-4 rounded-xl shadow">
+            <h3 class="font-semibold text-gray-700 mb-3">
+              Session Information
+            </h3>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span>Status:</span>
+                <span id="session-status" class="text-gray-500"
+                  >Disconnected</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span>Messages:</span>
+                <span id="message-count">0</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Duration:</span>
+                <span id="session-duration">0m</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Health Disclaimer -->
+          <div
+            class="bg-orange-50 border border-orange-200 p-4 rounded-xl text-sm"
+          >
+            <h3 class="font-semibold text-orange-800 mb-2">
+              <i class="fas fa-info-circle mr-1"></i>Important Notice
+            </h3>
+            <p class="text-orange-700">
+              This AI assistant provides health information for educational
+              purposes only. It cannot replace professional medical advice,
+              diagnosis, or treatment.
+            </p>
+            <div class="mt-2 space-y-1 text-orange-600">
+              <p>• Always consult healthcare professionals</p>
+              <p>• Call 911 for emergencies</p>
+              <p>• Don't delay seeking medical care</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      class MedicalChatClient {
+        constructor() {
+          this.websocket = null;
+          this.sessionId = this.generateSessionId();
+          this.messageCount = 0;
+          this.startTime = new Date();
+          this.isConnected = false;
+
+          this.initializeElements();
+          this.attachEventListeners();
+          this.connect();
+          this.startSessionTimer();
+        }
+
+        generateSessionId() {
+          return (
+            "session-" +
+            Date.now() +
+            "-" +
+            Math.random().toString(36).substr(2, 9)
+          );
+        }
+
+        initializeElements() {
+          this.messageInput = document.getElementById("message-input");
+          this.sendButton = document.getElementById("send-button");
+          this.messagesContainer =
+            document.getElementById("messages-container");
+          this.typingIndicator = document.getElementById("typing-indicator");
+          this.connectionStatus = document.getElementById("connection-status");
+          this.sessionIdSpan = document.getElementById("session-id");
+          this.clearChatBtn = document.getElementById("clear-chat");
+          this.emergencyWarning = document.getElementById("emergency-warning");
+          this.charCounter = document.getElementById("char-counter");
+          this.sessionStatus = document.getElementById("session-status");
+          this.messageCountSpan = document.getElementById("message-count");
+          this.sessionDuration = document.getElementById("session-duration");
+        }
+
+        attachEventListeners() {
+          this.sendButton.addEventListener("click", () => this.sendMessage());
+          this.messageInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              this.sendMessage();
+            }
+          });
+
+          this.messageInput.addEventListener("input", () => {
+            this.updateCharCounter();
+            this.toggleSendButton();
+          });
+
+          this.clearChatBtn.addEventListener("click", () => this.clearChat());
+
+          // Quick action buttons
+          document.querySelectorAll(".quick-action").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const action = e.currentTarget.getAttribute("data-action");
+              this.messageInput.value = action;
+              this.updateCharCounter();
+              this.toggleSendButton();
+              this.messageInput.focus();
+            });
+          });
+        }
+
+        connect() {
+          this.showConnectionStatus("connecting");
+          this.sessionIdSpan.textContent = this.sessionId;
+
+          try {
+            const protocol =
+              window.location.protocol === "https:" ? "wss:" : "ws:";
+            const wsUrl = `${protocol}//${window.location.host}/ws/medical-chat/${this.sessionId}`;
+
+            this.websocket = new WebSocket(wsUrl);
+
+            this.websocket.onopen = () => {
+              this.isConnected = true;
+              this.showConnectionStatus("connected");
+              this.sessionStatus.textContent = "Connected";
+              this.sendButton.disabled = false;
+              console.log("Connected to medical chat");
+            };
+
+            this.websocket.onmessage = (event) => {
+              const data = JSON.parse(event.data);
+              this.handleMessage(data);
+            };
+
+            this.websocket.onclose = () => {
+              this.isConnected = false;
+              this.showConnectionStatus("disconnected");
+              this.sessionStatus.textContent = "Disconnected";
+              this.sendButton.disabled = true;
+              setTimeout(() => this.reconnect(), 3000);
+            };
+
+            this.websocket.onerror = (error) => {
+              console.error("WebSocket error:", error);
+              this.isConnected = false;
+              this.showConnectionStatus("disconnected");
+            };
+          } catch (error) {
+            console.error("Failed to connect:", error);
+            this.showConnectionStatus("disconnected");
+          }
+        }
+
+        reconnect() {
+          if (!this.isConnected) {
+            console.log("Attempting to reconnect...");
+            this.connect();
+          }
+        }
+
+        sendMessage() {
+          const message = this.messageInput.value.trim();
+          if (message && this.isConnected) {
+            this.addMessage("user", message);
+
+            const messageData = {
+              message: message,
+              type: "medical_query",
+              timestamp: new Date().toISOString(),
+            };
+
+            this.websocket.send(JSON.stringify(messageData));
+            this.messageInput.value = "";
+            this.updateCharCounter();
+            this.toggleSendButton();
+            this.messageCount++;
+            this.updateMessageCount();
+          }
+        }
+
+        handleMessage(data) {
+          switch (data.type) {
+            case "system":
+              this.addMessage("system", data.message);
+              break;
+
+            case "typing":
+              this.showTypingIndicator(true);
+              break;
+
+            case "medical_response":
+              this.showTypingIndicator(false);
+              this.addMedicalResponse(data);
+              if (data.emergency_warning) {
+                this.showEmergencyWarning();
+              }
+              break;
+
+            case "follow_up_questions":
+              this.showTypingIndicator(false);
+              this.addFollowUpQuestions(data);
+              break;
+
+            case "error":
+              this.showTypingIndicator(false);
+              this.addMessage("error", data.message);
+              break;
+          }
+        }
+
+        addMessage(type, content) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = `flex ${
+            type === "user" ? "justify-end" : "justify-start"
+          } mb-4`;
+
+          const messageBubble = document.createElement("div");
+          messageBubble.className = `max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${this.getMessageClasses(
+            type
+          )}`;
+
+          if (type === "medical_response" || type === "system") {
+            messageBubble.innerHTML = marked.parse(content);
+          } else {
+            messageBubble.textContent = content;
+          }
+
+          messageDiv.appendChild(messageBubble);
+          this.messagesContainer.appendChild(messageDiv);
+          this.scrollToBottom();
+        }
+
+        addMedicalResponse(data) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = "flex justify-start mb-4";
+
+          const responseBubble = document.createElement("div");
+          responseBubble.className =
+            "max-w-full lg:max-w-4xl p-4 rounded-lg bg-blue-50 border border-blue-200";
+
+          let responseHtml = `
+                    <div class="medical-response">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-robot text-blue-600 mr-2"></i>
+                            <span class="font-semibold text-blue-800">Medical AI Assessment</span>
+                            <span class="ml-auto text-xs text-blue-600">${
+                              data.confidence_level
+                            } confidence</span>
+                        </div>
+                        
+                        ${
+                          data.emergency_warning
+                            ? '<div class="bg-red-100 border border-red-300 p-2 rounded mb-3"><strong class="text-red-800">⚠️ Emergency situation detected</strong></div>'
+                            : ""
+                        }
+                        
+                        <div class="prose prose-sm max-w-none">
+                            ${marked.parse(data.message)}
+                        </div>
+                        
+                        <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                            <div><strong>Urgency:</strong> <span class="capitalize">${
+                              data.urgency_level
+                            }</span></div>
+                            <div><strong>Primary Assessment:</strong> ${
+                              data.primary_diagnosis || "Multiple possibilities"
+                            }</div>
+                        </div>
+                `;
+
+          if (data.follow_up_questions && data.follow_up_questions.length > 0) {
+            responseHtml += `
+                        <div class="mt-3 p-2 bg-blue-100 rounded">
+                            <strong class="text-blue-800">Follow-up questions:</strong>
+                            <ul class="mt-1 text-sm">
+                                ${data.follow_up_questions
+                                  .map((q) => `<li>• ${q}</li>`)
+                                  .join("")}
+                            </ul>
+                        </div>
+                    `;
+          }
+
+          responseHtml += "</div>";
+          responseBubble.innerHTML = responseHtml;
+          messageDiv.appendChild(responseBubble);
+          this.messagesContainer.appendChild(messageDiv);
+          this.scrollToBottom();
+        }
+
+        addFollowUpQuestions(data) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = "flex justify-start mb-4";
+
+          const questionsBubble = document.createElement("div");
+          questionsBubble.className =
+            "max-w-full lg:max-w-md p-4 rounded-lg bg-green-50 border border-green-200";
+
+          let questionsHtml = `
+                    <div class="follow-up-questions">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-question-circle text-green-600 mr-2"></i>
+                            <span class="font-semibold text-green-800">Follow-up Questions</span>
+                        </div>
+                        <p class="text-sm mb-2">${data.message}</p>
+                        <div class="space-y-2">
+                `;
+
+          data.questions.forEach((question) => {
+            questionsHtml += `
+                        <button class="w-full text-left p-2 bg-green-100 hover:bg-green-200 rounded text-sm follow-up-btn" 
+                                data-question="${question}">
+                            ${question}
+                        </button>
+                    `;
+          });
+
+          questionsHtml += `
+                        </div>
+                    </div>
+                `;
+
+          questionsBubble.innerHTML = questionsHtml;
+
+          // Add event listeners to follow-up buttons
+          questionsBubble.querySelectorAll(".follow-up-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const question = e.currentTarget.getAttribute("data-question");
+              this.messageInput.value = question;
+              this.updateCharCounter();
+              this.toggleSendButton();
+              this.messageInput.focus();
+            });
+          });
+
+          messageDiv.appendChild(questionsBubble);
+          this.messagesContainer.appendChild(messageDiv);
+          this.scrollToBottom();
+        }
+
+        getMessageClasses(type) {
+          switch (type) {
+            case "user":
+              return "bg-green-600 text-white";
+            case "system":
+              return "bg-gray-100 text-gray-800";
+            case "error":
+              return "bg-red-100 text-red-800 border border-red-300";
+            default:
+              return "bg-blue-50 text-blue-900 border border-blue-200";
+          }
+        }
+
+        showTypingIndicator(show) {
+          this.typingIndicator.classList.toggle("hidden", !show);
+          if (show) {
+            this.scrollToBottom();
+          }
+        }
+
+        showConnectionStatus(status) {
+          this.connectionStatus.classList.remove("hidden");
+
+          document
+            .getElementById("connecting")
+            .classList.toggle("hidden", status !== "connecting");
+          document
+            .getElementById("connected")
+            .classList.toggle("hidden", status !== "connected");
+          document
+            .getElementById("disconnected")
+            .classList.toggle("hidden", status !== "disconnected");
+
+          if (status === "connected") {
+            setTimeout(() => {
+              this.connectionStatus.classList.add("hidden");
+            }, 2000);
+          }
+        }
+
+        showEmergencyWarning() {
+          this.emergencyWarning.classList.remove("hidden");
+          this.emergencyWarning.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }
+
+        clearChat() {
+          if (confirm("Are you sure you want to clear this conversation?")) {
+            this.messagesContainer.innerHTML = "";
+            this.emergencyWarning.classList.add("hidden");
+            this.messageCount = 0;
+            this.updateMessageCount();
+          }
+        }
+
+        updateCharCounter() {
+          const length = this.messageInput.value.length;
+          this.charCounter.textContent = `${length}/1000`;
+          this.charCounter.classList.toggle("text-red-500", length > 1000);
+        }
+
+        toggleSendButton() {
+          const hasText = this.messageInput.value.trim().length > 0;
+          const notTooLong = this.messageInput.value.length <= 1000;
+          this.sendButton.disabled =
+            !hasText || !notTooLong || !this.isConnected;
+        }
+
+        updateMessageCount() {
+          this.messageCountSpan.textContent = this.messageCount;
+        }
+
+        startSessionTimer() {
+          setInterval(() => {
+            const now = new Date();
+            const diff = Math.floor((now - this.startTime) / 1000 / 60);
+            this.sessionDuration.textContent = `${diff}m`;
+          }, 60000);
+        }
+
+        scrollToBottom() {
+          setTimeout(() => {
+            this.messagesContainer.scrollTop =
+              this.messagesContainer.scrollHeight;
+          }, 100);
+        }
+      }
+
+      // Initialize the chat client when page loads
+      document.addEventListener("DOMContentLoaded", function () {
+        new MedicalChatClient();
+      });
+    </script>
+  </body>
+</html>

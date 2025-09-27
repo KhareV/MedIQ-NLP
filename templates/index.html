@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedIQ - Advanced Medical AI Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+      /* Custom GSAP animations */
+      .heartbeat {
+        animation: heartbeat 1.5s infinite;
+      }
+
+      @keyframes heartbeat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .pulse-ring {
+        animation: pulse-ring 1.5s infinite;
+      }
+
+      @keyframes pulse-ring {
+        0% {
+          transform: scale(0.33);
+          opacity: 1;
+        }
+        80%,
+        100% {
+          transform: scale(2.33);
+          opacity: 0;
+        }
+      }
+
+      .medical-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      .voice-active {
+        background: radial-gradient(
+          circle,
+          rgba(34, 197, 94, 0.3) 0%,
+          rgba(34, 197, 94, 0.1) 70%
+        );
+      }
+
+      .upload-zone {
+        border: 2px dashed #cbd5e1;
+        transition: all 0.3s ease;
+      }
+
+      .upload-zone:hover {
+        border-color: #3b82f6;
+        background-color: rgba(59, 130, 246, 0.05);
+      }
+
+      .upload-zone.dragover {
+        border-color: #10b981;
+        background-color: rgba(16, 185, 129, 0.1);
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 text-gray-800 font-sans"
+  >
+    <!-- Main Container -->
+    <div class="container mx-auto max-w-7xl p-4">
+      <!-- Enhanced Header -->
+      <header class="text-center mb-8">
+        <div class="medical-gradient p-6 rounded-2xl text-white shadow-2xl">
+          <div class="flex items-center justify-center mb-4">
+            <div class="bg-white/20 p-4 rounded-full heartbeat mr-4">
+              <i class="fas fa-user-md text-3xl"></i>
+            </div>
+            <div>
+              <h1 class="text-5xl font-bold">MedIQ AI Platform</h1>
+              <p class="text-xl opacity-90">
+                Advanced Medical Consultation System
+              </p>
+            </div>
+          </div>
+
+          <!-- Feature Pills -->
+          <div class="flex flex-wrap justify-center gap-3 mt-4">
+            <span class="bg-white/20 px-4 py-2 rounded-full text-sm"
+              >🧠 AI + Expert System</span
+            >
+            <span class="bg-white/20 px-4 py-2 rounded-full text-sm"
+              >👁️ Computer Vision</span
+            >
+            <span class="bg-white/20 px-4 py-2 rounded-full text-sm"
+              >🎤 Voice Interface</span
+            >
+            <span class="bg-white/20 px-4 py-2 rounded-full text-sm"
+              >📊 50+ Medical Conditions</span
+            >
+          </div>
+        </div>
+
+        <!-- System Status Bar -->
+        <div
+          id="system-status"
+          class="mt-4 p-3 bg-white rounded-lg shadow-md hidden"
+        >
+          <div class="flex justify-center space-x-6 text-sm">
+            <div id="ai-status" class="flex items-center">
+              <div class="w-2 h-2 bg-gray-400 rounded-full mr-2"></div>
+              <span
+                >AI System:
+                <span class="font-semibold">Connecting...</span></span
+              >
+            </div>
+            <div id="voice-status" class="flex items-center">
+              <div class="w-2 h-2 bg-gray-400 rounded-full mr-2"></div>
+              <span
+                >Voice: <span class="font-semibold">Initializing...</span></span
+              >
+            </div>
+            <div id="vision-status" class="flex items-center">
+              <div class="w-2 h-2 bg-gray-400 rounded-full mr-2"></div>
+              <span>Vision: <span class="font-semibold">Ready</span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+        <!-- Chat Interface (Main) -->
+        <div class="xl:col-span-2">
+          <div class="bg-white rounded-2xl shadow-xl h-[600px] flex flex-col">
+            <!-- Chat Header -->
+            <div class="medical-gradient text-white p-4 rounded-t-2xl">
+              <div class="flex justify-between items-center">
+                <div>
+                  <h2 class="text-2xl font-bold">Medical Consultation</h2>
+                  <p class="opacity-90">AI + Expert System Analysis</p>
+                </div>
+                <div class="flex space-x-2">
+                  <!-- Voice Control Button -->
+                  <button
+                    id="voice-toggle"
+                    class="bg-white/20 hover:bg-white/30 p-3 rounded-full transition-all"
+                  >
+                    <i class="fas fa-microphone text-xl"></i>
+                  </button>
+                  <!-- Clear Chat -->
+                  <button
+                    id="clear-chat"
+                    class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              <!-- Voice Status Indicator -->
+              <div
+                id="voice-indicator"
+                class="mt-2 p-2 bg-white/20 rounded-lg hidden"
+              >
+                <div class="flex items-center">
+                  <div
+                    class="pulse-ring bg-green-400 w-4 h-4 rounded-full mr-3"
+                  ></div>
+                  <span class="text-sm">Listening... Speak your symptoms</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div
+              id="messages-container"
+              class="flex-1 overflow-y-auto p-4 space-y-4"
+            >
+              <!-- Welcome message will be inserted here -->
+            </div>
+
+            <!-- Typing Indicator -->
+            <div
+              id="typing-indicator"
+              class="px-4 py-2 text-gray-500 text-sm hidden"
+            >
+              <div class="flex items-center space-x-2">
+                <div class="flex space-x-1">
+                  <div
+                    class="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                  ></div>
+                  <div
+                    class="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                    style="animation-delay: 0.1s"
+                  ></div>
+                  <div
+                    class="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                    style="animation-delay: 0.2s"
+                  ></div>
+                </div>
+                <span>AI is analyzing...</span>
+              </div>
+            </div>
+
+            <!-- Enhanced Input Area -->
+            <div class="border-t p-4">
+              <div class="flex space-x-2">
+                <textarea
+                  id="message-input"
+                  rows="2"
+                  placeholder="Type your symptoms or medical questions... (or use voice button)"
+                  class="flex-1 p-3 border border-gray-300 rounded-xl resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                ></textarea>
+                <button
+                  id="send-button"
+                  class="px-6 py-2 medical-gradient text-white font-semibold rounded-xl transition-all disabled:bg-gray-400 hover:shadow-lg"
+                  disabled
+                >
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </div>
+              <div class="flex justify-between mt-2 text-xs text-gray-500">
+                <span>Press Enter to send • Voice commands available</span>
+                <span id="char-counter">0/2000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency Alert -->
+          <div
+            id="emergency-alert"
+            class="mt-4 p-4 bg-red-100 border-l-4 border-red-500 rounded-r-lg hidden"
+          >
+            <div class="flex items-center">
+              <i
+                class="fas fa-exclamation-triangle text-red-600 text-2xl mr-3 heartbeat"
+              ></i>
+              <div>
+                <h3 class="font-bold text-red-800 text-lg">
+                  Emergency Detected
+                </h3>
+                <p class="text-red-700">
+                  Seek immediate medical attention. Call emergency services if
+                  needed.
+                </p>
+                <button
+                  class="mt-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+                >
+                  <i class="fas fa-phone mr-2"></i>Call Emergency Services
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Computer Vision Panel -->
+        <div class="xl:col-span-1">
+          <div class="bg-white rounded-2xl shadow-xl p-6 h-[600px]">
+            <div class="flex items-center mb-4">
+              <i class="fas fa-eye text-2xl text-blue-600 mr-3"></i>
+              <h3 class="text-xl font-bold">Medical Vision AI</h3>
+            </div>
+
+            <!-- Image Upload Zone -->
+            <div
+              id="image-upload-zone"
+              class="upload-zone rounded-xl p-8 text-center mb-4 cursor-pointer"
+            >
+              <i
+                class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-3"
+              ></i>
+              <p class="text-gray-600 mb-2">Drop medical images here</p>
+              <p class="text-sm text-gray-500">or click to browse</p>
+              <input
+                type="file"
+                id="image-input"
+                class="hidden"
+                accept="image/*"
+                multiple
+              />
+            </div>
+
+            <!-- Analysis Options -->
+            <div class="mb-4">
+              <label class="block text-sm font-medium mb-2"
+                >Analysis Type:</label
+              >
+              <select
+                id="analysis-type"
+                class="w-full p-2 border border-gray-300 rounded-lg"
+              >
+                <option value="general">General Medical</option>
+                <option value="rash">Skin Condition</option>
+                <option value="xray">X-ray Analysis</option>
+                <option value="document">Medical Document OCR</option>
+              </select>
+            </div>
+
+            <!-- Image Preview -->
+            <div id="image-preview" class="hidden mb-4">
+              <img id="preview-image" class="w-full rounded-lg shadow-md" />
+              <button
+                id="analyze-image"
+                class="w-full mt-2 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700"
+              >
+                <i class="fas fa-search mr-2"></i>Analyze Image
+              </button>
+            </div>
+
+            <!-- Analysis Results -->
+            <div id="vision-results" class="hidden">
+              <h4 class="font-semibold mb-2">Analysis Results:</h4>
+              <div
+                id="vision-output"
+                class="bg-gray-50 p-3 rounded-lg text-sm"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enhanced Sidebar -->
+        <div class="xl:col-span-1 space-y-6">
+          <!-- Voice Commands Panel -->
+          <div class="bg-white p-4 rounded-2xl shadow-xl">
+            <div class="flex items-center mb-3">
+              <i class="fas fa-microphone text-green-600 mr-2"></i>
+              <h3 class="font-bold text-lg">Voice Commands</h3>
+            </div>
+            <div class="space-y-2 text-sm">
+              <div class="p-2 bg-green-50 rounded-lg">
+                "Start medical consultation"
+              </div>
+              <div class="p-2 bg-blue-50 rounded-lg">"I have symptoms..."</div>
+              <div class="p-2 bg-red-50 rounded-lg">"Medical emergency"</div>
+              <div class="p-2 bg-yellow-50 rounded-lg">
+                "Analyze this image"
+              </div>
+              <div class="p-2 bg-gray-50 rounded-lg">
+                "Help me" / "What can you do?"
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Symptom Buttons -->
+          <div class="bg-white p-4 rounded-2xl shadow-xl">
+            <h3 class="font-bold mb-3 text-lg">Quick Symptoms</h3>
+            <div class="grid grid-cols-2 gap-2 text-sm">
+              <button
+                class="quick-symptom p-3 bg-red-50 hover:bg-red-100 rounded-lg text-red-700 transition-all"
+              >
+                <i class="fas fa-heartbeat mr-1"></i>Chest Pain
+              </button>
+              <button
+                class="quick-symptom p-3 bg-blue-50 hover:bg-blue-100 rounded-lg text-blue-700 transition-all"
+              >
+                <i class="fas fa-lungs mr-1"></i>Breathing Issues
+              </button>
+              <button
+                class="quick-symptom p-3 bg-yellow-50 hover:bg-yellow-100 rounded-lg text-yellow-700 transition-all"
+              >
+                <i class="fas fa-thermometer-half mr-1"></i>Fever
+              </button>
+              <button
+                class="quick-symptom p-3 bg-green-50 hover:bg-green-100 rounded-lg text-green-700 transition-all"
+              >
+                <i class="fas fa-head-side-cough mr-1"></i>Headache
+              </button>
+              <button
+                class="quick-symptom p-3 bg-purple-50 hover:bg-purple-100 rounded-lg text-purple-700 transition-all"
+              >
+                <i class="fas fa-stomach mr-1"></i>Nausea
+              </button>
+              <button
+                class="quick-symptom p-3 bg-indigo-50 hover:bg-indigo-100 rounded-lg text-indigo-700 transition-all"
+              >
+                <i class="fas fa-dizzy mr-1"></i>Dizziness
+              </button>
+            </div>
+          </div>
+
+          <!-- System Statistics -->
+          <div class="bg-white p-4 rounded-2xl shadow-xl">
+            <h3 class="font-bold mb-3 text-lg">System Status</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between">
+                <span>Knowledge Base:</span>
+                <span id="kb-rules" class="font-semibold text-green-600"
+                  >50+ Rules</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span>Medical Conditions:</span>
+                <span id="conditions-count" class="font-semibold text-blue-600"
+                  >50+</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span>Session Messages:</span>
+                <span id="message-count" class="font-semibold text-purple-600"
+                  >0</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span>Analysis Confidence:</span>
+                <span
+                  id="confidence-level"
+                  class="font-semibold text-orange-600"
+                  >Ready</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Medical Disclaimer -->
+          <div class="bg-orange-50 border border-orange-200 p-4 rounded-2xl">
+            <div class="flex items-start">
+              <i class="fas fa-info-circle text-orange-600 mr-2 mt-1"></i>
+              <div class="text-sm text-orange-800">
+                <h4 class="font-semibold mb-2">Important Medical Notice</h4>
+                <p class="mb-2">
+                  This AI system provides health information for educational
+                  purposes only.
+                </p>
+                <ul class="list-disc list-inside space-y-1 text-xs">
+                  <li>Not a substitute for professional medical advice</li>
+                  <li>Always consult qualified healthcare providers</li>
+                  <li>Call emergency services for urgent situations</li>
+                  <li>Don't delay seeking appropriate medical care</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      class EnhancedMedicalChatClient {
+        constructor() {
+          this.websocket = null;
+          this.sessionId = this.generateSessionId();
+          this.messageCount = 0;
+          this.startTime = new Date();
+          this.isConnected = false;
+
+          // Voice interface
+          this.isVoiceActive = false;
+          this.recognition = null;
+          this.synthesis = window.speechSynthesis;
+
+          // Computer vision
+          this.selectedFiles = [];
+          this.analysisType = "general";
+
+          // Chat persistence
+          this.storageKey = `mediq_chat_${this.sessionId}`;
+          this.conversationHistory = [];
+
+          this.initializeElements();
+          this.attachEventListeners();
+          this.setupVoiceRecognition();
+          this.setupComputerVision();
+          this.loadChatHistory(); // Load previous chat history
+          this.connect();
+          this.startSessionTimer();
+
+          // GSAP animations
+          this.initializeAnimations();
+        }
+
+        generateSessionId() {
+          return (
+            "enhanced-session-" +
+            Date.now() +
+            "-" +
+            Math.random().toString(36).substr(2, 9)
+          );
+        }
+
+        initializeElements() {
+          // Chat elements
+          this.messageInput = document.getElementById("message-input");
+          this.sendButton = document.getElementById("send-button");
+          this.messagesContainer =
+            document.getElementById("messages-container");
+          this.typingIndicator = document.getElementById("typing-indicator");
+          this.clearChatBtn = document.getElementById("clear-chat");
+          this.emergencyAlert = document.getElementById("emergency-alert");
+          this.charCounter = document.getElementById("char-counter");
+          this.messageCountSpan = document.getElementById("message-count");
+
+          // Voice elements
+          this.voiceToggle = document.getElementById("voice-toggle");
+          this.voiceIndicator = document.getElementById("voice-indicator");
+
+          // Vision elements
+          this.imageUploadZone = document.getElementById("image-upload-zone");
+          this.imageInput = document.getElementById("image-input");
+          this.analysisTypeSelect = document.getElementById("analysis-type");
+          this.imagePreview = document.getElementById("image-preview");
+          this.previewImage = document.getElementById("preview-image");
+          this.analyzeButton = document.getElementById("analyze-image");
+          this.visionResults = document.getElementById("vision-results");
+          this.visionOutput = document.getElementById("vision-output");
+
+          // Status elements
+          this.systemStatus = document.getElementById("system-status");
+          this.aiStatus = document.getElementById("ai-status");
+          this.voiceStatus = document.getElementById("voice-status");
+          this.visionStatus = document.getElementById("vision-status");
+          this.confidenceLevel = document.getElementById("confidence-level");
+        }
+
+        attachEventListeners() {
+          // Chat functionality
+          this.sendButton.addEventListener("click", () => this.sendMessage());
+          this.messageInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              this.sendMessage();
+            }
+          });
+
+          this.messageInput.addEventListener("input", () => {
+            this.updateCharCounter();
+            this.toggleSendButton();
+          });
+
+          this.clearChatBtn.addEventListener("click", () =>
+            this.clearChatWithHistory()
+          );
+
+          // Voice functionality
+          this.voiceToggle.addEventListener("click", () =>
+            this.toggleVoiceRecognition()
+          );
+
+          // Quick symptoms
+          document.querySelectorAll(".quick-symptom").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const symptom = e.target.textContent.trim();
+              this.messageInput.value = `I have ${symptom.toLowerCase()}`;
+              this.updateCharCounter();
+              this.toggleSendButton();
+              this.messageInput.focus();
+            });
+          });
+
+          // Computer vision
+          this.imageUploadZone.addEventListener("click", () =>
+            this.imageInput.click()
+          );
+          this.imageUploadZone.addEventListener(
+            "dragover",
+            this.handleDragOver.bind(this)
+          );
+          this.imageUploadZone.addEventListener(
+            "drop",
+            this.handleDrop.bind(this)
+          );
+          this.imageInput.addEventListener(
+            "change",
+            this.handleImageSelect.bind(this)
+          );
+          this.analysisTypeSelect.addEventListener("change", (e) => {
+            this.analysisType = e.target.value;
+          });
+          this.analyzeButton.addEventListener("click", () =>
+            this.analyzeImage()
+          );
+        }
+
+        setupVoiceRecognition() {
+          if ("webkitSpeechRecognition" in window) {
+            this.recognition = new webkitSpeechRecognition();
+            this.recognition.continuous = true;
+            this.recognition.interimResults = true;
+            this.recognition.lang = "en-US";
+
+            this.recognition.onstart = () => {
+              console.log("Voice recognition started");
+              this.updateVoiceStatus("active");
+            };
+
+            this.recognition.onresult = (event) => {
+              let finalTranscript = "";
+              for (let i = event.resultIndex; i < event.results.length; i++) {
+                if (event.results[i].isFinal) {
+                  finalTranscript += event.results[i][0].transcript;
+                }
+              }
+
+              if (finalTranscript) {
+                this.processVoiceInput(finalTranscript);
+              }
+            };
+
+            this.recognition.onerror = (event) => {
+              console.error("Speech recognition error:", event.error);
+              this.updateVoiceStatus("error");
+            };
+
+            this.recognition.onend = () => {
+              console.log("Voice recognition ended");
+              this.updateVoiceStatus("inactive");
+            };
+
+            this.updateVoiceStatus("ready");
+          } else {
+            console.warn("Speech recognition not supported");
+            this.updateVoiceStatus("unsupported");
+          }
+        }
+
+        setupComputerVision() {
+          // Initialize computer vision interface
+          this.updateVisionStatus("ready");
+        }
+
+        initializeAnimations() {
+          // GSAP timeline for entrance animations
+          const tl = gsap.timeline();
+
+          tl.from(".medical-gradient", {
+            duration: 1,
+            y: -50,
+            opacity: 0,
+            ease: "power2.out",
+          }).from(
+            ".bg-white",
+            {
+              duration: 0.8,
+              y: 30,
+              opacity: 0,
+              stagger: 0.1,
+              ease: "power2.out",
+            },
+            "-=0.5"
+          );
+        }
+
+        toggleVoiceRecognition() {
+          if (!this.recognition) {
+            this.speak("Voice recognition is not supported on this device");
+            return;
+          }
+
+          if (this.isVoiceActive) {
+            this.recognition.stop();
+            this.isVoiceActive = false;
+            this.voiceIndicator.classList.add("hidden");
+            this.voiceToggle.classList.remove("voice-active");
+          } else {
+            this.recognition.start();
+            this.isVoiceActive = true;
+            this.voiceIndicator.classList.remove("hidden");
+            this.voiceToggle.classList.add("voice-active");
+          }
+        }
+
+        processVoiceInput(transcript) {
+          console.log("Voice input:", transcript);
+
+          // Check for voice commands
+          const lowerTranscript = transcript.toLowerCase();
+
+          if (
+            lowerTranscript.includes("emergency") ||
+            lowerTranscript.includes("urgent")
+          ) {
+            this.handleEmergencyVoiceCommand();
+            return;
+          }
+
+          if (
+            lowerTranscript.includes("analyze image") ||
+            lowerTranscript.includes("check picture")
+          ) {
+            this.speak("Please upload an image to analyze");
+            return;
+          }
+
+          if (lowerTranscript.includes("clear chat")) {
+            this.clearChatWithHistory();
+            this.speak("Chat cleared");
+            return;
+          }
+
+          // Process as medical input
+          this.messageInput.value = transcript;
+          this.updateCharCounter();
+          this.toggleSendButton();
+          this.sendMessage();
+
+          // Stop listening after processing input
+          if (this.isVoiceActive) {
+            this.toggleVoiceRecognition();
+          }
+        }
+
+        handleEmergencyVoiceCommand() {
+          this.emergencyAlert.classList.remove("hidden");
+          this.speak(
+            "Emergency detected. Please call emergency services immediately if this is a medical emergency."
+          );
+
+          // Animate emergency alert
+          gsap.from(this.emergencyAlert, {
+            duration: 0.5,
+            scale: 0.8,
+            opacity: 0,
+            ease: "power2.out",
+          });
+        }
+
+        speak(text) {
+          if (this.synthesis && this.synthesis.speaking) {
+            this.synthesis.cancel();
+          }
+
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = 0.8;
+          utterance.pitch = 1.0;
+          utterance.volume = 0.8;
+
+          // Use a more pleasant voice if available
+          const voices = this.synthesis.getVoices();
+          const preferredVoice = voices.find(
+            (voice) =>
+              voice.name.includes("Female") ||
+              voice.name.includes("Samantha") ||
+              voice.name.includes("Karen")
+          );
+
+          if (preferredVoice) {
+            utterance.voice = preferredVoice;
+          }
+
+          this.synthesis.speak(utterance);
+        }
+
+        updateVoiceStatus(status) {
+          const statusElement = this.voiceStatus.querySelector("span");
+          const indicator = this.voiceStatus.querySelector(".w-2");
+
+          switch (status) {
+            case "ready":
+              statusElement.textContent = "Voice: Ready";
+              indicator.className = "w-2 h-2 bg-green-500 rounded-full mr-2";
+              break;
+            case "active":
+              statusElement.textContent = "Voice: Listening";
+              indicator.className =
+                "w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse";
+              break;
+            case "inactive":
+              statusElement.textContent = "Voice: Ready";
+              indicator.className = "w-2 h-2 bg-green-500 rounded-full mr-2";
+              break;
+            case "error":
+              statusElement.textContent = "Voice: Error";
+              indicator.className = "w-2 h-2 bg-red-500 rounded-full mr-2";
+              break;
+            case "unsupported":
+              statusElement.textContent = "Voice: Not Supported";
+              indicator.className = "w-2 h-2 bg-gray-400 rounded-full mr-2";
+              break;
+          }
+        }
+
+        updateVisionStatus(status) {
+          const statusElement = this.visionStatus.querySelector("span");
+          const indicator = this.visionStatus.querySelector(".w-2");
+
+          switch (status) {
+            case "ready":
+              statusElement.textContent = "Vision: Ready";
+              indicator.className = "w-2 h-2 bg-green-500 rounded-full mr-2";
+              break;
+            case "analyzing":
+              statusElement.textContent = "Vision: Analyzing";
+              indicator.className =
+                "w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse";
+              break;
+            case "error":
+              statusElement.textContent = "Vision: Error";
+              indicator.className = "w-2 h-2 bg-red-500 rounded-full mr-2";
+              break;
+          }
+        }
+
+        handleDragOver(e) {
+          e.preventDefault();
+          this.imageUploadZone.classList.add("dragover");
+        }
+
+        handleDrop(e) {
+          e.preventDefault();
+          this.imageUploadZone.classList.remove("dragover");
+
+          const files = Array.from(e.dataTransfer.files);
+          this.handleFiles(files);
+        }
+
+        handleImageSelect(e) {
+          const files = Array.from(e.target.files);
+          this.handleFiles(files);
+        }
+
+        handleFiles(files) {
+          const imageFiles = files.filter((file) =>
+            file.type.startsWith("image/")
+          );
+
+          if (imageFiles.length === 0) {
+            alert("Please select valid image files");
+            return;
+          }
+
+          this.selectedFiles = imageFiles;
+          this.showImagePreview(imageFiles[0]);
+        }
+
+        showImagePreview(file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            this.previewImage.src = e.target.result;
+            this.imagePreview.classList.remove("hidden");
+
+            // Animate preview appearance
+            gsap.from(this.imagePreview, {
+              duration: 0.5,
+              scale: 0.8,
+              opacity: 0,
+              ease: "power2.out",
+            });
+          };
+          reader.readAsDataURL(file);
+        }
+
+        async analyzeImage() {
+          if (this.selectedFiles.length === 0) {
+            alert("Please select an image first");
+            return;
+          }
+
+          this.updateVisionStatus("analyzing");
+
+          try {
+            const formData = new FormData();
+            formData.append("image", this.selectedFiles[0]);
+            formData.append("analysis_type", this.analysisType);
+
+            const response = await fetch("/api/analyze-image", {
+              method: "POST",
+              body: formData,
+            });
+
+            if (response.ok) {
+              const result = await response.json();
+              this.displayVisionResults(result);
+
+              // Add to chat as well
+              this.addMessage(
+                "system",
+                `🔍 Image Analysis (${this.analysisType}): ${JSON.stringify(
+                  result,
+                  null,
+                  2
+                )}`
+              );
+
+              // Voice feedback
+              this.speak(
+                `Image analysis complete. Found ${
+                  result.findings ? result.findings.length : "several"
+                } findings.`
+              );
+            } else {
+              throw new Error("Analysis failed");
+            }
+          } catch (error) {
+            console.error("Vision analysis error:", error);
+            this.updateVisionStatus("error");
+            this.displayVisionResults({
+              error: "Analysis failed. Please try again.",
+            });
+          }
+        }
+
+        displayVisionResults(results) {
+          this.visionOutput.innerHTML = `<pre class="whitespace-pre-wrap">${JSON.stringify(
+            results,
+            null,
+            2
+          )}</pre>`;
+          this.visionResults.classList.remove("hidden");
+          this.updateVisionStatus("ready");
+
+          // Animate results appearance
+          gsap.from(this.visionResults, {
+            duration: 0.5,
+            y: 20,
+            opacity: 0,
+            ease: "power2.out",
+          });
+        }
+
+        // Enhanced WebSocket methods (keeping existing functionality)
+        connect() {
+          try {
+            const protocol =
+              window.location.protocol === "https:" ? "wss:" : "ws:";
+            const wsUrl = `${protocol}//${window.location.host}/ws/medical-chat/${this.sessionId}`;
+
+            this.websocket = new WebSocket(wsUrl);
+
+            this.websocket.onopen = () => {
+              this.isConnected = true;
+              this.updateAIStatus("connected");
+              this.systemStatus.classList.remove("hidden");
+              console.log("Connected to enhanced medical chat");
+            };
+
+            this.websocket.onmessage = (event) => {
+              const data = JSON.parse(event.data);
+              this.handleMessage(data);
+            };
+
+            this.websocket.onclose = () => {
+              this.isConnected = false;
+              this.updateAIStatus("disconnected");
+              setTimeout(() => this.connect(), 3000);
+            };
+          } catch (error) {
+            console.error("Connection failed:", error);
+            this.updateAIStatus("error");
+          }
+        }
+
+        updateAIStatus(status) {
+          const statusElement = this.aiStatus.querySelector("span");
+          const indicator = this.aiStatus.querySelector(".w-2");
+
+          switch (status) {
+            case "connected":
+              statusElement.textContent = "AI System: Connected";
+              indicator.className = "w-2 h-2 bg-green-500 rounded-full mr-2";
+              break;
+            case "disconnected":
+              statusElement.textContent = "AI System: Reconnecting...";
+              indicator.className =
+                "w-2 h-2 bg-yellow-500 rounded-full mr-2 animate-pulse";
+              break;
+            case "error":
+              statusElement.textContent = "AI System: Error";
+              indicator.className = "w-2 h-2 bg-red-500 rounded-full mr-2";
+              break;
+          }
+        }
+
+        sendMessage() {
+          const message = this.messageInput.value.trim();
+          if (message && this.isConnected) {
+            // Display user message
+            this.addMessage("user", message);
+
+            // Store in conversation history
+            this.conversationHistory.push({
+              type: "user",
+              content: message,
+              timestamp: new Date().toISOString(),
+            });
+
+            // Save to localStorage
+            this.saveChatHistory();
+
+            const messageData = {
+              message: message,
+              type: "medical_query",
+              timestamp: new Date().toISOString(),
+              voice_enabled: this.recognition !== null,
+              analysis_capabilities: ["general", "rash", "xray", "document"],
+            };
+
+            this.websocket.send(JSON.stringify(messageData));
+            this.messageInput.value = "";
+            this.updateCharCounter();
+            this.toggleSendButton();
+            this.messageCount++;
+            this.updateMessageCount();
+          }
+        }
+
+        handleMessage(data) {
+          switch (data.type) {
+            case "medical_response":
+              this.showTypingIndicator(false);
+
+              // Display enhanced medical response with professional UI
+              this.addEnhancedMedicalResponse(data);
+
+              // Store in conversation history
+              this.conversationHistory.push({
+                type: "medical_response",
+                content: data.message,
+                timestamp: new Date().toISOString(),
+                metadata: {
+                  confidence: data.confidence_level,
+                  urgency: data.urgency_level,
+                  diagnosis: data.primary_diagnosis,
+                  emergency_warning: data.emergency_warning,
+                  specific_recommendations: data.specific_recommendations,
+                },
+              });
+
+              // Save to localStorage
+              this.saveChatHistory();
+
+              // Voice feedback for response
+              if (data.message) {
+                const cleanText = this.extractTextForSpeech(data.message);
+                this.speak(cleanText);
+              }
+
+              if (data.emergency_warning) {
+                this.showEmergencyAlert();
+              }
+
+              // Update confidence level
+              this.confidenceLevel.textContent = data.confidence_level || "N/A";
+              break;
+
+            case "typing":
+              this.showTypingIndicator(true);
+              break;
+
+            case "error":
+              this.showTypingIndicator(false);
+              this.addMessage("error", data.message);
+              this.speak("I encountered an error. Please try again.");
+              break;
+
+            case "system":
+              this.addMessage("system", data.message);
+              break;
+
+            default:
+              this.addMessage("system", data.message);
+          }
+        }
+
+        addEnhancedMedicalResponse(data) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = "flex justify-start mb-6";
+
+          const responseBubble = document.createElement("div");
+          responseBubble.className =
+            "max-w-4xl p-0 rounded-2xl bg-white border shadow-lg overflow-hidden";
+
+          // Determine urgency styling
+          const urgencyClass = this.getUrgencyClass(data.urgency_level);
+          const urgencyIcon = this.getUrgencyIcon(data.urgency_level);
+
+          let responseHtml = `
+            <div class="enhanced-medical-response">
+              <!-- Header -->
+              <div class="${urgencyClass} p-4">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <div class="p-2 rounded-full bg-white bg-opacity-20 mr-3">
+                      <i class="${urgencyIcon} text-white text-lg"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-white text-lg">MedIQ Medical Analysis</h3>
+                      <p class="text-white text-opacity-90 text-sm">
+                        ${this.getUrgencyDescription(data.urgency_level)}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-right text-white text-opacity-90 text-sm">
+                    <div>Confidence: <span class="font-semibold">${
+                      data.confidence_level
+                    }</span></div>
+                    <div>Urgency: <span class="font-semibold">${data.urgency_level?.toUpperCase()}</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Emergency Alert -->
+              ${this.renderEmergencyAlert(data)}
+              
+              <!-- Main Content -->
+              <div class="p-6">
+                <!-- Primary Diagnosis -->
+                ${this.renderPrimaryDiagnosis(data)}
+                
+                <!-- Medical Analysis -->
+                <div class="prose prose-lg max-w-none mb-6">
+                  ${this.formatMedicalContent(data.message)}
+                </div>
+                
+                <!-- Specific Recommendations -->
+                ${this.renderSpecificRecommendations(data)}
+                
+                <!-- Follow-up Questions -->
+                ${this.renderFollowUpQuestions(data)}
+              </div>
+              
+              <!-- Footer -->
+              <div class="bg-gray-50 p-4 border-t">
+                <div class="flex items-center justify-between text-sm text-gray-600">
+                  <div class="flex items-center">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <span>AI-generated medical guidance - Always consult healthcare professionals</span>
+                  </div>
+                  <div class="text-xs">
+                    Analysis ID: ${this.generateAnalysisId()}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          responseBubble.innerHTML = responseHtml;
+
+          // Add event listeners to interactive elements
+          this.attachMedicalResponseListeners(responseBubble);
+
+          messageDiv.appendChild(responseBubble);
+          this.messagesContainer.appendChild(messageDiv);
+          this.scrollToBottom();
+
+          // Animate appearance
+          gsap.from(messageDiv, {
+            duration: 0.8,
+            y: 40,
+            opacity: 0,
+            ease: "power2.out",
+          });
+        }
+
+        addMessage(type, content) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = `flex ${
+            type === "user" ? "justify-end" : "justify-start"
+          } mb-4`;
+
+          const messageBubble = document.createElement("div");
+          messageBubble.className = `max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${this.getMessageClasses(
+            type
+          )}`;
+
+          // Handle different message types
+          if (
+            type === "medical_response" ||
+            type === "system" ||
+            content.includes("```")
+          ) {
+            // Use marked parser for structured medical responses and markdown
+            if (typeof marked !== "undefined") {
+              messageBubble.innerHTML = marked.parse(content);
+            } else {
+              // Fallback if marked is not available
+              messageBubble.innerHTML = content.replace(/\n/g, "<br>");
+            }
+          } else {
+            messageBubble.textContent = content;
+          }
+
+          messageDiv.appendChild(messageBubble);
+          this.messagesContainer.appendChild(messageDiv);
+          this.scrollToBottom();
+
+          // Animate message
+          gsap.from(messageDiv, {
+            duration: 0.4,
+            x: type === "user" ? 30 : -30,
+            opacity: 0,
+            ease: "power2.out",
+          });
+        }
+
+        getMessageClasses(type) {
+          switch (type) {
+            case "user":
+              return "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg";
+            case "medical_response":
+              return "bg-gradient-to-r from-green-50 to-blue-50 text-gray-800 border border-green-200 shadow-lg";
+            case "system":
+              return "bg-gray-100 text-gray-800 border";
+            case "error":
+              return "bg-red-100 text-red-800 border border-red-300";
+            default:
+              return "bg-blue-50 text-blue-900 border border-blue-200";
+          }
+        }
+
+        getUrgencyClass(urgencyLevel) {
+          switch (urgencyLevel?.toLowerCase()) {
+            case "emergency":
+              return "bg-gradient-to-r from-red-600 to-red-700";
+            case "urgent":
+              return "bg-gradient-to-r from-orange-500 to-orange-600";
+            case "moderate":
+              return "bg-gradient-to-r from-yellow-500 to-yellow-600";
+            case "routine":
+              return "bg-gradient-to-r from-green-500 to-green-600";
+            default:
+              return "bg-gradient-to-r from-blue-500 to-blue-600";
+          }
+        }
+
+        getUrgencyIcon(urgencyLevel) {
+          switch (urgencyLevel?.toLowerCase()) {
+            case "emergency":
+              return "fas fa-exclamation-triangle";
+            case "urgent":
+              return "fas fa-clock";
+            case "moderate":
+              return "fas fa-info-circle";
+            case "routine":
+              return "fas fa-check-circle";
+            default:
+              return "fas fa-stethoscope";
+          }
+        }
+
+        getUrgencyDescription(urgencyLevel) {
+          switch (urgencyLevel?.toLowerCase()) {
+            case "emergency":
+              return "Immediate medical attention required";
+            case "urgent":
+              return "Seek medical care within 24 hours";
+            case "moderate":
+              return "Schedule medical consultation soon";
+            case "routine":
+              return "Monitor symptoms and follow up as needed";
+            default:
+              return "Medical analysis completed";
+          }
+        }
+
+        renderEmergencyAlert(data) {
+          if (
+            data.urgency_level?.toLowerCase() === "emergency" ||
+            data.emergency_warning
+          ) {
+            return `
+              <div class="bg-red-600 text-white p-4 border-l-4 border-red-800">
+                <div class="flex items-center">
+                  <i class="fas fa-ambulance text-2xl mr-4"></i>
+                  <div>
+                    <h4 class="font-bold text-lg mb-1">🚨 EMERGENCY MEDICAL SITUATION</h4>
+                    <p class="text-red-100">Call 911 or go to the nearest emergency room immediately. Do not delay.</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          return "";
+        }
+
+        renderPrimaryDiagnosis(data) {
+          if (data.primary_diagnosis) {
+            return `
+              <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex items-center mb-2">
+                  <i class="fas fa-diagnosis text-blue-600 mr-2"></i>
+                  <h4 class="font-semibold text-blue-800">Primary Assessment</h4>
+                </div>
+                <p class="text-blue-700 font-medium">${data.primary_diagnosis}</p>
+              </div>
+            `;
+          }
+          return "";
+        }
+
+        renderSpecificRecommendations(data) {
+          if (!data.specific_recommendations) return "";
+
+          const recs = data.specific_recommendations;
+          let html =
+            '<div class="mb-6"><h4 class="font-semibold text-gray-800 mb-4 flex items-center"><i class="fas fa-prescription-bottle-alt text-green-600 mr-2"></i>Personalized Medical Guidance</h4><div class="grid md:grid-cols-2 gap-4">';
+
+          if (recs.immediate_actions?.length > 0) {
+            html += `
+              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <h5 class="font-semibold text-red-800 mb-2 flex items-center">
+                  <i class="fas fa-exclamation-circle mr-2"></i>Immediate Actions
+                </h5>
+                <ul class="text-sm text-red-700 space-y-1">
+                  ${recs.immediate_actions
+                    .slice(0, 3)
+                    .map((action) => `<li>• ${action}</li>`)
+                    .join("")}
+                </ul>
+              </div>
+            `;
+          }
+
+          if (recs.dietary_guidance?.length > 0) {
+            html += `
+              <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                <h5 class="font-semibold text-green-800 mb-2 flex items-center">
+                  <i class="fas fa-utensils mr-2"></i>Dietary Guidance
+                </h5>
+                <ul class="text-sm text-green-700 space-y-1">
+                  ${recs.dietary_guidance
+                    .slice(0, 3)
+                    .map((guidance) => `<li>• ${guidance}</li>`)
+                    .join("")}
+                </ul>
+              </div>
+            `;
+          }
+
+          if (recs.emergency_signs?.length > 0) {
+            html += `
+              <div class="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                <h5 class="font-semibold text-orange-800 mb-2 flex items-center">
+                  <i class="fas fa-warning mr-2"></i>Emergency Warning Signs
+                </h5>
+                <ul class="text-sm text-orange-700 space-y-1">
+                  ${recs.emergency_signs
+                    .slice(0, 3)
+                    .map((sign) => `<li>• ${sign}</li>`)
+                    .join("")}
+                </ul>
+              </div>
+            `;
+          }
+
+          if (recs.follow_up) {
+            const followUp = Array.isArray(recs.follow_up)
+              ? recs.follow_up[0]
+              : recs.follow_up;
+            html += `
+              <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h5 class="font-semibold text-blue-800 mb-2 flex items-center">
+                  <i class="fas fa-calendar-check mr-2"></i>Follow-up Care
+                </h5>
+                <p class="text-sm text-blue-700">${followUp}</p>
+              </div>
+            `;
+          }
+
+          html += "</div></div>";
+          return html;
+        }
+
+        renderFollowUpQuestions(data) {
+          if (data.follow_up_questions?.length > 0) {
+            return `
+              <div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <h5 class="font-semibold text-yellow-800 mb-3 flex items-center">
+                  <i class="fas fa-question-circle mr-2"></i>Follow-up Questions
+                </h5>
+                <div class="space-y-2">
+                  ${data.follow_up_questions
+                    .map(
+                      (q) => `
+                    <button class="block w-full text-left p-3 bg-white hover:bg-yellow-100 rounded border text-sm follow-up-question transition-colors" data-question="${q}">
+                      ${q}
+                    </button>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            `;
+          }
+          return "";
+        }
+
+        formatMedicalContent(content) {
+          if (typeof marked !== "undefined") {
+            return marked.parse(content);
+          }
+          return content.replace(/\n/g, "<br>");
+        }
+
+        extractTextForSpeech(content) {
+          return content
+            .replace(/\*\*/g, "")
+            .replace(/<[^>]*>/g, "")
+            .replace(/[#*•]/g, "")
+            .substring(0, 200);
+        }
+
+        generateAnalysisId() {
+          return "MQ-" + Date.now().toString(36).toUpperCase();
+        }
+
+        attachMedicalResponseListeners(container) {
+          // Follow-up questions
+          container.querySelectorAll(".follow-up-question").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const question = e.target.getAttribute("data-question");
+              this.messageInput.value = question;
+              this.updateCharCounter();
+              this.toggleSendButton();
+              this.messageInput.focus();
+            });
+          });
+        }
+
+        showTypingIndicator(show) {
+          this.typingIndicator.classList.toggle("hidden", !show);
+          if (show) {
+            this.scrollToBottom();
+          }
+        }
+
+        showEmergencyAlert() {
+          this.emergencyAlert.classList.remove("hidden");
+
+          // Animate emergency alert
+          gsap.from(this.emergencyAlert, {
+            duration: 0.5,
+            scale: 0.9,
+            opacity: 0,
+            ease: "power2.out",
+          });
+        }
+
+        clearChat() {
+          if (confirm("Clear conversation history?")) {
+            this.messagesContainer.innerHTML = "";
+            this.emergencyAlert.classList.add("hidden");
+            this.messageCount = 0;
+            this.updateMessageCount();
+
+            // Reset vision results
+            this.visionResults.classList.add("hidden");
+            this.imagePreview.classList.add("hidden");
+            this.selectedFiles = [];
+          }
+        }
+
+        updateCharCounter() {
+          const length = this.messageInput.value.length;
+          this.charCounter.textContent = `${length}/2000`;
+          this.charCounter.classList.toggle("text-red-500", length > 2000);
+        }
+
+        toggleSendButton() {
+          const hasText = this.messageInput.value.trim().length > 0;
+          const notTooLong = this.messageInput.value.length <= 2000;
+          this.sendButton.disabled =
+            !hasText || !notTooLong || !this.isConnected;
+        }
+
+        updateMessageCount() {
+          this.messageCountSpan.textContent = this.messageCount;
+        }
+
+        // Chat Persistence Methods
+        saveChatHistory() {
+          try {
+            const chatData = {
+              sessionId: this.sessionId,
+              conversationHistory: this.conversationHistory,
+              messageCount: this.messageCount,
+              lastActivity: new Date().toISOString(),
+              sessionStart: this.startTime.toISOString(),
+            };
+            localStorage.setItem(this.storageKey, JSON.stringify(chatData));
+          } catch (error) {
+            console.warn("Failed to save chat history:", error);
+          }
+        }
+
+        loadChatHistory() {
+          try {
+            const savedData = localStorage.getItem(this.storageKey);
+            if (savedData) {
+              const chatData = JSON.parse(savedData);
+              this.conversationHistory = chatData.conversationHistory || [];
+              this.messageCount = chatData.messageCount || 0;
+
+              // Restore chat messages to UI
+              this.conversationHistory.forEach((message) => {
+                this.displaySavedMessage(message);
+              });
+
+              // Update message count
+              this.updateMessageCount();
+
+              // Show continuation message
+              if (this.conversationHistory.length > 0) {
+                this.addMessage(
+                  "system",
+                  "💾 Previous conversation restored. Continue where you left off!"
+                );
+              }
+            }
+          } catch (error) {
+            console.warn("Failed to load chat history:", error);
+          }
+        }
+
+        displaySavedMessage(message) {
+          const messageDiv = document.createElement("div");
+          messageDiv.className = `flex ${
+            message.type === "user" ? "justify-end" : "justify-start"
+          } mb-4`;
+
+          const messageBubble = document.createElement("div");
+          messageBubble.className = `max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${this.getMessageClasses(
+            message.type
+          )}`;
+
+          if (message.type === "medical_response" && message.isStructured) {
+            // Restore structured medical responses
+            messageBubble.innerHTML = this.createMedicalResponseHTML(message);
+          } else {
+            messageBubble.innerHTML = message.content;
+          }
+
+          messageDiv.appendChild(messageBubble);
+          this.messagesContainer.appendChild(messageDiv);
+        }
+
+        createMedicalResponseHTML(message) {
+          return `
+            <div class="medical-response">
+              <div class="flex items-center mb-2">
+                <i class="fas fa-robot text-blue-600 mr-2"></i>
+                <span class="font-semibold text-blue-800">Medical AI Assessment</span>
+                <span class="ml-auto text-xs text-blue-600">${
+                  message.confidence || "N/A"
+                } confidence</span>
+              </div>
+              <div class="prose prose-sm max-w-none">
+                ${message.content}
+              </div>
+              ${
+                message.urgency
+                  ? `
+                <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div><strong>Urgency:</strong> <span class="capitalize">${
+                    message.urgency
+                  }</span></div>
+                  <div><strong>Primary Assessment:</strong> ${
+                    message.diagnosis || "Multiple possibilities"
+                  }</div>
+                </div>
+              `
+                  : ""
+              }
+            </div>
+          `;
+        }
+
+        addMessageWithPersistence(type, content, metadata = {}) {
+          // Add to conversation history for persistence
+          const messageData = {
+            type: type,
+            content: content,
+            timestamp: new Date().toISOString(),
+            isStructured: metadata.isStructured || false,
+            confidence: metadata.confidence,
+            urgency: metadata.urgency,
+            diagnosis: metadata.diagnosis,
+          };
+
+          this.conversationHistory.push(messageData);
+
+          // Display the message
+          if (metadata.isStructured) {
+            this.addMedicalResponse(metadata.originalData);
+          } else {
+            this.addMessage(type, content);
+          }
+
+          // Save to localStorage
+          this.saveChatHistory();
+
+          // Limit history size to prevent storage overflow
+          if (this.conversationHistory.length > 50) {
+            this.conversationHistory = this.conversationHistory.slice(-30);
+            this.saveChatHistory();
+          }
+        }
+
+        clearChatWithHistory() {
+          if (
+            confirm(
+              "Are you sure you want to clear this conversation? This will also delete the chat history."
+            )
+          ) {
+            // Clear UI
+            this.messagesContainer.innerHTML = "";
+            this.emergencyAlert.classList.add("hidden");
+
+            // Clear storage
+            localStorage.removeItem(this.storageKey);
+            this.conversationHistory = [];
+            this.messageCount = 0;
+            this.updateMessageCount();
+
+            // Show confirmation
+            this.addMessage("system", "💾 Chat cleared and history deleted.");
+          }
+        }
+
+        // Session Management
+        getAllStoredSessions() {
+          const sessions = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith("mediq_chat_")) {
+              try {
+                const data = JSON.parse(localStorage.getItem(key));
+                sessions.push({
+                  sessionId: data.sessionId,
+                  messageCount: data.messageCount,
+                  lastActivity: data.lastActivity,
+                  sessionStart: data.sessionStart,
+                });
+              } catch (e) {
+                console.warn("Invalid session data:", key);
+              }
+            }
+          }
+          return sessions.sort(
+            (a, b) => new Date(b.lastActivity) - new Date(a.lastActivity)
+          );
+        }
+
+        cleanupOldSessions() {
+          // Keep only last 5 sessions to prevent storage bloat
+          const sessions = this.getAllStoredSessions();
+          if (sessions.length > 5) {
+            const sessionsToDelete = sessions.slice(5);
+            sessionsToDelete.forEach((session) => {
+              const key = `mediq_chat_${session.sessionId}`;
+              localStorage.removeItem(key);
+            });
+          }
+        }
+
+        startSessionTimer() {
+          setInterval(() => {
+            const now = new Date();
+            const diff = Math.floor((now - this.startTime) / 1000 / 60);
+            // Auto-save every 5 minutes
+            if (diff % 5 === 0 && this.conversationHistory.length > 0) {
+              this.saveChatHistory();
+            }
+          }, 60000);
+        }
+
+        scrollToBottom() {
+          setTimeout(() => {
+            this.messagesContainer.scrollTop =
+              this.messagesContainer.scrollHeight;
+          }, 100);
+        }
+
+        // Enhanced Medical Response Helper Methods
+        getUrgencyClass(urgencyLevel) {
+          switch (urgencyLevel?.toLowerCase()) {
+            case "emergency":
+              return "bg-gradient-to-r from-red-600 to-red-700";
+            case "urgent":
+              return "bg-gradient-to-r from-orange-500 to-orange-600";
+            case "moderate":
+              return "bg-gradient-to-r from-yellow-500 to-yellow-600";
+            case "routine":
+              return "bg-gradient-to-r from-green-500 to-green-600";
+            default:
+              return "bg-gradient-to-r from-blue-500 to-blue-600";
+          }
+        }
+
+        getUrgencyIcon(urgencyLevel) {
+          switch (urgencyLevel?.toLowerCase()) {
+            case "emergency":
+              return "fas fa-ambulance";
+            case "urgent":
+              return "fas fa-clock";
+            case "moderate":
+              return "fas fa-info-circle";
+            case "routine":
+              return "fas fa-check-circle";
+            default:
+              return "fas fa-stethoscope";
+          }
+        }
+
+        getUrgencyDescription(urgencyLevel) {
+          switch (urgencyLevel?.toLowerCase()) {
+            case "emergency":
+              return "Immediate medical attention required";
+            case "urgent":
+              return "Seek medical care within 24 hours";
+            case "moderate":
+              return "Schedule medical consultation soon";
+            case "routine":
+              return "Monitor symptoms and follow up as needed";
+            default:
+              return "Medical analysis completed";
+          }
+        }
+
+        renderEmergencyAlert(data) {
+          if (
+            data.urgency_level?.toLowerCase() === "emergency" ||
+            data.emergency_warning
+          ) {
+            return `
+              <div class="bg-red-600 text-white p-6 border-l-4 border-red-800">
+                <div class="flex items-center">
+                  <i class="fas fa-ambulance text-3xl mr-4 animate-pulse"></i>
+                  <div>
+                    <h4 class="font-bold text-xl mb-2">🚨 EMERGENCY MEDICAL SITUATION</h4>
+                    <div class="space-y-2 text-red-100">
+                      <p class="font-semibold">CALL 911 OR GO TO EMERGENCY ROOM IMMEDIATELY</p>
+                      <ul class="text-sm list-disc list-inside ml-4">
+                        <li>Do not delay seeking medical attention</li>
+                        <li>Have someone drive you or call emergency services</li>
+                        <li>Bring this analysis with you to the hospital</li>
+                        <li>Time is critical - do not wait</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          return "";
+        }
+
+        renderPrimaryDiagnosis(data) {
+          if (data.primary_diagnosis) {
+            return `
+              <div class="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+                <div class="flex items-center mb-3">
+                  <i class="fas fa-clipboard-check text-blue-600 text-xl mr-3"></i>
+                  <h4 class="font-bold text-blue-800 text-lg">Primary Medical Assessment</h4>
+                </div>
+                <p class="text-blue-700 font-semibold text-lg bg-white p-3 rounded border-l-4 border-blue-400">
+                  ${data.primary_diagnosis}
+                </p>
+              </div>
+            `;
+          }
+          return "";
+        }
+
+        renderSpecificRecommendations(data) {
+          if (!data.specific_recommendations) return "";
+
+          const recs = data.specific_recommendations;
+          let html =
+            '<div class="mb-6"><h4 class="font-bold text-gray-800 mb-4 text-lg flex items-center"><i class="fas fa-prescription-bottle-alt text-green-600 mr-3"></i>Personalized Medical Guidance</h4><div class="grid md:grid-cols-2 gap-4">';
+
+          if (recs.immediate_actions?.length > 0) {
+            html += `
+              <div class="bg-red-50 border-l-4 border-red-500 rounded-lg p-4 shadow-sm">
+                <h5 class="font-bold text-red-800 mb-3 flex items-center">
+                  <i class="fas fa-exclamation-triangle mr-2"></i>Immediate Actions Required
+                </h5>
+                <ul class="text-red-700 space-y-2">
+                  ${recs.immediate_actions
+                    .slice(0, 4)
+                    .map(
+                      (action) =>
+                        `<li class="flex items-start"><i class="fas fa-arrow-right text-red-600 mr-2 mt-1 flex-shrink-0"></i><span>${action}</span></li>`
+                    )
+                    .join("")}
+                </ul>
+              </div>
+            `;
+          }
+
+          if (recs.dietary_guidance?.length > 0) {
+            html += `
+              <div class="bg-green-50 border-l-4 border-green-500 rounded-lg p-4 shadow-sm">
+                <h5 class="font-bold text-green-800 mb-3 flex items-center">
+                  <i class="fas fa-utensils mr-2"></i>Dietary Guidelines
+                </h5>
+                <ul class="text-green-700 space-y-2">
+                  ${recs.dietary_guidance
+                    .slice(0, 4)
+                    .map(
+                      (guidance) =>
+                        `<li class="flex items-start"><i class="fas fa-leaf text-green-600 mr-2 mt-1 flex-shrink-0"></i><span>${guidance}</span></li>`
+                    )
+                    .join("")}
+                </ul>
+              </div>
+            `;
+          }
+
+          if (recs.emergency_signs?.length > 0) {
+            html += `
+              <div class="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-4 shadow-sm">
+                <h5 class="font-bold text-orange-800 mb-3 flex items-center">
+                  <i class="fas fa-warning mr-2"></i>Emergency Warning Signs
+                </h5>
+                <ul class="text-orange-700 space-y-2">
+                  ${recs.emergency_signs
+                    .slice(0, 4)
+                    .map(
+                      (sign) =>
+                        `<li class="flex items-start"><i class="fas fa-bell text-orange-600 mr-2 mt-1 flex-shrink-0"></i><span>${sign}</span></li>`
+                    )
+                    .join("")}
+                </ul>
+              </div>
+            `;
+          }
+
+          if (recs.follow_up) {
+            const followUp = Array.isArray(recs.follow_up)
+              ? recs.follow_up[0]
+              : recs.follow_up;
+            html += `
+              <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4 shadow-sm">
+                <h5 class="font-bold text-blue-800 mb-3 flex items-center">
+                  <i class="fas fa-calendar-check mr-2"></i>Follow-up Care
+                </h5>
+                <p class="text-blue-700 flex items-start">
+                  <i class="fas fa-clock text-blue-600 mr-2 mt-1 flex-shrink-0"></i>
+                  <span>${followUp}</span>
+                </p>
+              </div>
+            `;
+          }
+
+          html += "</div></div>";
+          return html;
+        }
+
+        renderFollowUpQuestions(data) {
+          if (data.follow_up_questions?.length > 0) {
+            return `
+              <div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg shadow-sm">
+                <h5 class="font-bold text-yellow-800 mb-3 flex items-center">
+                  <i class="fas fa-question-circle mr-2"></i>Follow-up Questions
+                </h5>
+                <div class="space-y-2">
+                  ${data.follow_up_questions
+                    .map(
+                      (q, index) => `
+                    <button class="block w-full text-left p-3 bg-white hover:bg-yellow-100 rounded border shadow-sm text-sm follow-up-question transition-all duration-200 hover:shadow-md" data-question="${q}">
+                      <i class="fas fa-chevron-right text-yellow-600 mr-2"></i>
+                      ${q}
+                    </button>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            `;
+          }
+          return "";
+        }
+
+        formatMedicalContent(content) {
+          if (typeof marked !== "undefined") {
+            return marked.parse(content);
+          }
+          // Enhanced fallback formatting
+          return content
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*(.*?)\*/g, "<em>$1</em>")
+            .replace(/\n\n/g, "</p><p>")
+            .replace(/\n/g, "<br>")
+            .replace(/^(.*)$/, "<p>$1</p>");
+        }
+
+        extractTextForSpeech(content) {
+          return content
+            .replace(/\*\*/g, "")
+            .replace(/<[^>]*>/g, "")
+            .replace(/[#*•]/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .substring(0, 300);
+        }
+
+        generateAnalysisId() {
+          return (
+            "MQ-" +
+            Date.now().toString(36).toUpperCase() +
+            "-" +
+            Math.random().toString(36).substr(2, 3).toUpperCase()
+          );
+        }
+
+        attachMedicalResponseListeners(container) {
+          // Follow-up questions
+          container.querySelectorAll(".follow-up-question").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const question = e.target.getAttribute("data-question");
+              this.messageInput.value = question;
+              this.updateCharCounter();
+              this.toggleSendButton();
+              this.messageInput.focus();
+
+              // Visual feedback
+              e.target.style.background = "#fef3c7";
+              setTimeout(() => {
+                e.target.style.background = "";
+              }, 200);
+            });
+          });
+        }
+      }
+
+      // Initialize enhanced chat client
+      document.addEventListener("DOMContentLoaded", function () {
+        window.medicalChat = new EnhancedMedicalChatClient();
+      });
+    </script>
+  </body>
+</html>
